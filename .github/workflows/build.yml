@@ -30,18 +30,26 @@ jobs:
       - name: Inspect the jar
         run: |
           test -f target/FIREDISCORD.jar || { echo "jar not found"; exit 1; }
-          echo "===== MAIN-CLASS BYTECODE VERSION ====="
-          javap -verbose -cp target/FIREDISCORD.jar me.fire.firediscord.FIREDISCORD 2>/dev/null | grep -E "major version|minor version" || echo "could not read main class"
-          echo "===== PLUGIN RESOURCES (must be present) ====="
-          unzip -l target/FIREDISCORD.jar | grep -E "plugin.yml|config.yml|giverank.yml|tps.yml" || echo "!!!! SOME RESOURCES MISSING !!!!"
-          echo "===== RELOCATED JDA PRESENT? ====="
-          unzip -l target/FIREDISCORD.jar | grep -c "me/fire/firediscord/libs/net/dv8tion" || true
-          echo "===== UNRELOCATED JDA PRESENT? (should be 0) ====="
-          unzip -l target/FIREDISCORD.jar | grep -cE "[[:space:]]net/dv8tion/" || true
-          echo "===== FIRST 60 JAR ENTRIES ====="
-          unzip -l target/FIREDISCORD.jar | head -60
-          echo "===== JAR SIZE ====="
-          ls -la target/FIREDISCORD.jar
+          {
+            echo "===== MAIN-CLASS BYTECODE VERSION ====="
+            javap -verbose -cp target/FIREDISCORD.jar me.fire.firediscord.FIREDISCORD 2>/dev/null | grep -E "major version" || echo "could not read main class"
+            echo "===== A JDA CLASS BYTECODE VERSION ====="
+            javap -verbose -cp target/FIREDISCORD.jar me.fire.firediscord.libs.net.dv8tion.jda.api.JDA 2>/dev/null | grep -E "major version" || echo "could not read JDA class"
+            echo "===== PLUGIN RESOURCES (must be present) ====="
+            unzip -l target/FIREDISCORD.jar | grep -E "plugin.yml|config.yml|giverank.yml|tps.yml" || echo "!!!! SOME RESOURCES MISSING !!!!"
+            echo "===== JDA RELOCATION ====="
+            echo "relocated(net.dv8tion under libs): $(unzip -l target/FIREDISCORD.jar | grep -c 'me/fire/firediscord/libs/net/dv8tion')"
+            echo "unrelocated(net.dv8tion at root): $(unzip -l target/FIREDISCORD.jar | grep -cE '[[:space:]]net/dv8tion/')"
+            echo "===== JAR SIZE ====="
+            ls -la target/FIREDISCORD.jar
+          } | tee diag.txt
+
+      - name: Post diagnostics to issue
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue create --title "Build diagnostics run ${{ github.run_id }} (${GITHUB_SHA:0:7})" --body-file diag.txt || echo "could not create issue"
 
       - name: Upload jar artifact
         uses: actions/upload-artifact@v4
