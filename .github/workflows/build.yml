@@ -37,6 +37,9 @@ jobs:
           if unzip -l target/FIREDISCORD.jar | grep -qE "^.*[[:space:]]net/dv8tion/"; then
             echo "ERROR: unrelocated net.dv8tion classes found"; exit 1
           fi
+          VER=$(javap -verbose -cp target/FIREDISCORD.jar me.fire.firediscord.FIREDISCORD 2>/dev/null | grep -oE "major version: [0-9]+" | grep -oE "[0-9]+")
+          echo "main class bytecode version: $VER (61 = Java 17)"
+          test -n "$VER" && test "$VER" -le 61 || { echo "ERROR: bytecode too new ($VER) - needs Java 17+"; exit 1; }
           echo "Jar sanity check passed."
           ls -la target/FIREDISCORD.jar
 
