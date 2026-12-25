@@ -12,13 +12,12 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      issues: write
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Java 21
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -28,35 +27,18 @@ jobs:
       - name: Build with Maven
         run: mvn -B clean package --file pom.xml
 
-      - name: Inspect the jar + class-load test
+      - name: Sanity check the jar
         run: |
           test -f target/FIREDISCORD.jar || { echo "jar not found"; exit 1; }
-          {
-            echo "===== BYTECODE VERSIONS (65 = Java 21, 61 = Java 17) ====="
-            echo -n "FIREDISCORD: "; javap -verbose -cp target/FIREDISCORD.jar me.fire.firediscord.FIREDISCORD 2>/dev/null | grep -oE "major version: [0-9]+" || echo "unreadable"
-            echo -n "JDA: "; javap -verbose -cp target/FIREDISCORD.jar me.fire.firediscord.libs.net.dv8tion.jda.api.JDA 2>/dev/null | grep -oE "major version: [0-9]+" || echo "unreadable"
-            echo "===== PLUGIN RESOURCES ====="
-            unzip -l target/FIREDISCORD.jar | grep -E "plugin.yml|config.yml|giverank.yml|tps.yml" || echo "!!!! SOME RESOURCES MISSING !!!!"
-            echo "===== JDA RELOCATION ====="
-            echo "relocated: $(unzip -l target/FIREDISCORD.jar | grep -c 'me/fire/firediscord/libs/net/dv8tion')"
-            echo "unrelocated at root: $(unzip -l target/FIREDISCORD.jar | grep -cE '[[:space:]]net/dv8tion/')"
-            echo "===== CLASS-LOAD TEST (catches VerifyError / NoClassDefFoundError) ====="
-            PAPER_JAR=$(find ~/.m2/repository/io/papermc/paper -name "paper-api-*.jar" | head -1)
-            mvn -q dependency:get -Dartifact=org.slf4j:slf4j-api:2.0.20 2>/dev/null || true
-            SLF4J_JAR=$(find ~/.m2/repository/org/slf4j -name "slf4j-api-*.jar" | head -1)
-            echo "paper-api=$PAPER_JAR"
-            echo "slf4j=$SLF4J_JAR"
-            javac -d /tmp tools/JarCheck.java
-            java -cp "/tmp:$PAPER_JAR:$SLF4J_JAR" JarCheck target/FIREDISCORD.jar
-          } > diag.txt 2>&1 || true
-          cat diag.txt
-
-      - name: Post diagnostics to issue
-        if: always()
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh issue create --title "Build diagnostics run ${{ github.run_id }} (${GITHUB_SHA:0:7})" --body-file diag.txt || echo "could not create issue"
+          unzip -l target/FIREDISCORD.jar | grep -q "plugin.yml" || { echo "plugin.yml missing"; exit 1; }
+          unzip -l target/FIREDISCORD.jar | grep -q "config.yml" || { echo "config.yml missing"; exit 1; }
+          unzip -l target/FIREDISCORD.jar | grep -q "me/fire/firediscord/FIREDISCORD.class" || { echo "main class missing"; exit 1; }
+          unzip -l target/FIREDISCORD.jar | grep -q "me/fire/firediscord/libs/net/dv8tion" || { echo "relocated JDA missing"; exit 1; }
+          if unzip -l target/FIREDISCORD.jar | grep -qE "^.*[[:space:]]net/dv8tion/"; then
+            echo "ERROR: unrelocated net.dv8tion classes found"; exit 1
+          fi
+          echo "Jar sanity check passed."
+          ls -la target/FIREDISCORD.jar
 
       - name: Upload jar artifact
         uses: actions/upload-artifact@v4
