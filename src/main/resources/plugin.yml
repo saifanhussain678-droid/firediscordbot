@@ -1,0 +1,16 @@
+name: FIREDISCORD
+version: 1.0.0
+main: me.fire.firediscord.FIREDISCORD
+api-version: '1.21'
+authors: [FIREDISCORD]
+description: Connects your Discord bot to your Minecraft server. Run Minecraft commands from Discord!
+commands:
+  firediscord:
+    description: Reload the FIREDISCORD plugin
+    usage: /firediscord reload
+    permission: firediscord.admin
+    permission-message: You don't have permission to use this command.
+permissions:
+  firediscord.admin:
+    description: Allows reloading FIREDISCORD with /firediscord reload
+    default: op

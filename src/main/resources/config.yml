@@ -1,0 +1,18 @@
+# ============================================================
+#  FIREDISCORD - Discord <-> Minecraft bridge
+# ============================================================
+#  Fill in the 3 values below, save this file, then restart the
+#  server (or run /firediscord reload in-game). The bot comes
+#  online automatically.
+
+# Your Discord bot token.
+# Discord Developer Portal -> your Application -> Bot -> Reset Token / Copy
+bot-token: "YOUR_BOT_TOKEN"
+
+# The ID of your Discord server (guild). The commands will only work there.
+# In Discord: User Settings -> Advanced -> Developer Mode = ON,
+# then right-click your server icon -> Copy Server ID
+guild-id: "YOUR_GUILD_ID"
+
+# The Application (Client) ID of your bot from the Discord Developer Portal.
+client-id: "YOUR_CLIENT_ID"
