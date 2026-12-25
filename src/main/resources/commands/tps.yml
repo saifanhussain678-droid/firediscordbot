@@ -1,0 +1,19 @@
+# ------------------------------------------------------------
+#  Example: show the server TPS in the Discord channel
+#  In Discord you type:  /tps
+#  The bot runs "tps" on the server and posts the result back
+#  in the same channel.
+# ------------------------------------------------------------
+
+discord-command: tps
+
+description: Show the server TPS
+
+# The Minecraft command to run. No arguments here.
+mc-command: tps
+
+# No arguments for this command.
+args: {}
+
+# true = the bot posts the command output in the Discord channel.
+send-output: true

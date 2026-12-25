@@ -1,0 +1,31 @@
+# ------------------------------------------------------------
+#  Example: give a player a rank (LuckPerms)
+#  In Discord you type:  /giverank <player> <rank>
+#  The bot runs on the server:  lp user <player> parent set <rank>
+# ------------------------------------------------------------
+
+# The Discord slash command name (what you type after the / in Discord).
+# Lowercase letters, numbers, - and _ only, max 32 characters.
+discord-command: giverank
+
+# Short description shown in the Discord command list.
+description: Give a rank to a player
+
+# The Minecraft command that will run on the server.
+# %user% and %rank% are replaced by what you type in Discord.
+# You can also write placeholders as {user} or (user) - all work.
+mc-command: lp user %user% parent set %rank%
+
+# The arguments (options) of the Discord command, in order.
+# Format:  argument-name: description shown in Discord
+args:
+  user: The in-game name of the player
+  rank: The rank to give
+
+# If true, the bot sends the command output back to the Discord channel.
+send-output: false
+
+# OPTIONAL: only these Discord role IDs may use this command.
+# Leave empty (or delete this line) to let everyone use it.
+# allowed-roles:
+#   - "123456789012345678"

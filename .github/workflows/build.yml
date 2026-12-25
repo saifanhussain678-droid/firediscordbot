@@ -1,0 +1,59 @@
+name: Build FIREDISCORD
+
+on:
+  push:
+    branches: [ "**" ]
+    tags: [ "v*" ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build with Maven
+        run: mvn -B clean package --file pom.xml
+
+      - name: Inspect the jar
+        run: |
+          test -f target/FIREDISCORD.jar || { echo "jar not found"; exit 1; }
+          echo "===== MAIN-CLASS BYTECODE VERSION ====="
+          javap -verbose -cp target/FIREDISCORD.jar me.fire.firediscord.FIREDISCORD 2>/dev/null | grep -E "major version|minor version" || echo "could not read main class"
+          echo "===== PLUGIN RESOURCES (must be present) ====="
+          unzip -l target/FIREDISCORD.jar | grep -E "plugin.yml|config.yml|giverank.yml|tps.yml" || echo "!!!! SOME RESOURCES MISSING !!!!"
+          echo "===== RELOCATED JDA PRESENT? ====="
+          unzip -l target/FIREDISCORD.jar | grep -c "me/fire/firediscord/libs/net/dv8tion" || true
+          echo "===== UNRELOCATED JDA PRESENT? (should be 0) ====="
+          unzip -l target/FIREDISCORD.jar | grep -cE "[[:space:]]net/dv8tion/" || true
+          echo "===== FIRST 60 JAR ENTRIES ====="
+          unzip -l target/FIREDISCORD.jar | head -60
+          echo "===== JAR SIZE ====="
+          ls -la target/FIREDISCORD.jar
+
+      - name: Upload jar artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FIREDISCORD
+          path: target/FIREDISCORD.jar
+
+      - name: Create GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" target/FIREDISCORD.jar \
+            --title "FIREDISCORD ${GITHUB_REF_NAME}" \
+            --notes "Download FIREDISCORD.jar, put it in your server's plugins folder and restart the server."
