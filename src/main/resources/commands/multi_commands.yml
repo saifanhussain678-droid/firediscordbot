@@ -1,0 +1,77 @@
+# ============================================================
+#  FIREDISCORD - COMMANDS  (add as many as you want!)
+# ============================================================
+#  To add a command, copy these 2 lines and paste them below:
+#
+#      dc-command = <name you type in Discord>
+#      mc-command = <Minecraft command that runs on the server>
+#
+#  Lines starting with # are comments. Blank lines are ignored.
+#
+#  - dc-command : the command name. It appears in Discord as a slash
+#                 command  /name   and/or with the prefix below.
+#  - mc-command : the command that runs on the Minecraft server.
+#                 Use %word% for arguments - each %word% becomes an
+#                 option you fill in Discord.
+#                 Example: mc-command = lp user %user% parent set %rank%
+#                          -> /giverank <user> <rank>
+#  - prefix     : (OPTIONAL) a symbol so you can also run the command
+#                 by typing a message, like normal bots do.
+#                 Example: prefix = !   ->  in Discord type  !tps
+#                 NOTE: prefix commands need the "MESSAGE CONTENT"
+#                 intent enabled in the Discord Developer Portal
+#                 (Bot -> Privileged Gateway Intents).
+#  - send-output: (OPTIONAL) the command's output is posted in the
+#                 Discord channel by default. Put "send-output = false"
+#                 if you do NOT want the output shown.
+# ============================================================
+
+
+# ---- Example 1: give a rank (LuckPerms) ----
+# Discord:  /giverank <user> <rank>   or   !giverank fire elite
+dc-command = giverank
+mc-command = lp user %user% parent set %rank%
+prefix = !
+
+# ---- Example 2: show server TPS in the channel ----
+# Discord:  /tps   or   !tps
+dc-command = tps
+mc-command = tps
+prefix = !
+
+# ---- Example 3: list online players ----
+# Discord:  /list   or   !list
+dc-command = list
+mc-command = list
+prefix = !
+
+# ---- Example 4: server status ----
+# Discord:  /status   or   !status
+dc-command = status
+mc-command = status
+prefix = !
+
+# ---- Example 5: teleport a player to coordinates ----
+# Discord:  /tp <player> <x> <y> <z>   or   !tp fire 100 64 200
+dc-command = tp
+mc-command = tp %player% %x% %y% %z%
+prefix = !
+
+
+# ============================================================
+#  COPY THE 2 LINES BELOW AND PASTE AS MANY TIMES AS YOU WANT:
+# ============================================================
+
+dc-command = 
+mc-command = 
+prefix = !
+
+
+dc-command = 
+mc-command = 
+prefix = !
+
+
+dc-command = 
+mc-command = 
+prefix = !
