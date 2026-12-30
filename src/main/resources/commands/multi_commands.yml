@@ -1,7 +1,8 @@
 # ============================================================
 #  FIREDISCORD - COMMANDS  (add as many as you want!)
 # ============================================================
-#  To add a command, copy these 2 lines and paste them below:
+#  To add a command, copy the template block at the bottom and
+#  change the 2 lines:
 #
 #      dc-command = <name you type in Discord>
 #      mc-command = <Minecraft command that runs on the server>
@@ -13,65 +14,82 @@
 #  - mc-command : the command that runs on the Minecraft server.
 #                 Use %word% for arguments - each %word% becomes an
 #                 option you fill in Discord.
-#                 Example: mc-command = lp user %user% parent set %rank%
-#                          -> /giverank <user> <rank>
+#                 Example: mc-command = lp user %player% parent set %rank%
+#                          -> /giverank <player> <rank>
 #  - prefix     : (OPTIONAL) a symbol so you can also run the command
 #                 by typing a message, like normal bots do.
 #                 Example: prefix = !   ->  in Discord type  !tps
+#                 (works with any case: !Tps, !TPS, !tps)
 #                 NOTE: prefix commands need the "MESSAGE CONTENT"
 #                 intent enabled in the Discord Developer Portal
 #                 (Bot -> Privileged Gateway Intents).
 #  - send-output: (OPTIONAL) the command's output is posted in the
 #                 Discord channel by default. Put "send-output = false"
 #                 if you do NOT want the output shown.
+#  - description: (OPTIONAL) text shown next to the slash command.
 # ============================================================
 
 
-# ---- Example 1: give a rank (LuckPerms) ----
+# ---- Give a rank (LuckPerms) ----
 # Discord:  /giverank <player> <rank>   or   !giverank fire elite
-# NOTE: use %player% (or %user%) as the placeholder - it becomes the "Player" field.
 dc-command = giverank
 mc-command = lp user %player% parent set %rank%
 prefix = !
+description = Give a rank to a player
 
-# ---- Example 2: show server TPS in the channel ----
+# ---- Show server TPS ----
 # Discord:  /tps   or   !tps
 dc-command = tps
 mc-command = tps
 prefix = !
+description = Show the server TPS (1m, 5m, 15m)
 
-# ---- Example 3: list online players ----
+# ---- List online players ----
 # Discord:  /list   or   !list
 dc-command = list
 mc-command = list
 prefix = !
+description = List online players
 
-# ---- Example 4: server status ----
+# ---- Server status ----
 # Discord:  /status   or   !status
 dc-command = status
 mc-command = status
 prefix = !
+description = Show server status
 
-# ---- Example 5: teleport a player to coordinates ----
+# ---- Teleport a player to coordinates ----
 # Discord:  /tp <player> <x> <y> <z>   or   !tp fire 100 64 200
 dc-command = tp
 mc-command = tp %player% %x% %y% %z%
 prefix = !
+description = Teleport a player to coordinates
+
+# ---- Ban a player ----
+# Discord:  /ban <player> <reason>   or   !ban fire griefing
+dc-command = ban
+mc-command = ban %player% %reason%
+prefix = !
+description = Ban a player
+
+# ---- Kill a player ----
+# Discord:  /kill <player>   or   !kill fire
+dc-command = kill
+mc-command = kill %player%
+prefix = !
+description = Kill a player
+
+# ---- Mute a player (Essentials) ----
+# Discord:  /mute <player> <reason>   or   !mute fire spam
+dc-command = mute
+mc-command = mute %player% %reason%
+prefix = !
+description = Mute a player
 
 
 # ============================================================
-#  COPY THE 2 LINES BELOW AND PASTE AS MANY TIMES AS YOU WANT:
+#  COPY THE BLOCK BELOW AND PASTE AS MANY TIMES AS YOU WANT:
 # ============================================================
-
-dc-command = 
-mc-command = 
-prefix = !
-
-
-dc-command = 
-mc-command = 
-prefix = !
-
 
 dc-command = 
 mc-command = 

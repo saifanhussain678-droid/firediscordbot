@@ -1,7 +1,7 @@
 # ============================================================
 #  FIREDISCORD - Discord <-> Minecraft bridge
 # ============================================================
-#  Fill in the 3 values below, save this file, then restart the
+#  Fill in the values below, save this file, then restart the
 #  server (or run /firediscord reload in-game). The bot comes
 #  online automatically.
 
@@ -9,10 +9,33 @@
 # Discord Developer Portal -> your Application -> Bot -> Reset Token / Copy
 bot-token: "YOUR_BOT_TOKEN"
 
-# The ID of your Discord server (guild). The commands will only work there.
+# IMPORTANT: The bot MUST be invited to this server WITH the
+# "applications.commands" scope, otherwise slash commands can NEVER appear!
+# Invite link (replace YOUR_CLIENT_ID):
+# https://discord.com/api/oauth2/authorize?client_id=YOUR_CLIENT_ID&permissions=8&scope=bot%20applications.commands
+#
+# The ID of your Discord server (guild).
+# With this set, slash commands appear INSTANTLY in your server.
 # In Discord: User Settings -> Advanced -> Developer Mode = ON,
 # then right-click your server icon -> Copy Server ID
 guild-id: "YOUR_GUILD_ID"
 
 # The Application (Client) ID of your bot from the Discord Developer Portal.
 client-id: "YOUR_CLIENT_ID"
+
+# ============================================================
+#  COMMAND PERMISSION (ROLE)
+# ============================================================
+#  Put a Discord ROLE ID here to restrict who can use the commands.
+#
+#  - Members who have this role  -> can use ALL commands (!tps, !giverank ...)
+#  - Members with Administrator  -> can ALWAYS use all commands
+#  - Everyone else              -> bot replies "You don't have permission"
+#
+#  How to get a Role ID: Discord Settings -> Advanced -> Developer Mode = ON,
+#  then Server Settings -> Roles -> right-click the role -> Copy Role ID.
+#
+#  Leave it as "YOUR_ROLE_ID" to allow EVERYONE (no restriction).
+#  You can also put multiple role IDs separated by commas:
+#  role-id: "123456789012345678,987654321098765432"
+role-id: "YOUR_ROLE_ID"
