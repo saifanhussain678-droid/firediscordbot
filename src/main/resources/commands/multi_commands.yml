@@ -28,9 +28,10 @@
 
 
 # ---- Example 1: give a rank (LuckPerms) ----
-# Discord:  /giverank <user> <rank>   or   !giverank fire elite
+# Discord:  /giverank <player> <rank>   or   !giverank fire elite
+# NOTE: use %player% (or %user%) as the placeholder - it becomes the "Player" field.
 dc-command = giverank
-mc-command = lp user %user% parent set %rank%
+mc-command = lp user %player% parent set %rank%
 prefix = !
 
 # ---- Example 2: show server TPS in the channel ----
