@@ -1,0 +1,60 @@
+name: Build FIREDISCORD
+
+on:
+  push:
+    branches: [ "**" ]
+    tags: [ "v*" ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build with Maven
+        run: mvn -B clean package --file pom.xml
+
+      - name: Sanity check the jar
+        run: |
+          test -f target/FIREDISCORD.jar || { echo "jar not found"; exit 1; }
+          unzip -l target/FIREDISCORD.jar | grep -q "plugin.yml" || { echo "plugin.yml missing"; exit 1; }
+          unzip -l target/FIREDISCORD.jar | grep -q "config.yml" || { echo "config.yml missing"; exit 1; }
+          unzip -l target/FIREDISCORD.jar | grep -q "commands/multi_commands.yml" || { echo "multi_commands.yml missing"; exit 1; }
+          unzip -l target/FIREDISCORD.jar | grep -q "me/fire/firediscord/FIREDISCORD.class" || { echo "main class missing"; exit 1; }
+          unzip -l target/FIREDISCORD.jar | grep -q "me/fire/firediscord/libs/net/dv8tion" || { echo "relocated JDA missing"; exit 1; }
+          if unzip -l target/FIREDISCORD.jar | grep -qE "^.*[[:space:]]net/dv8tion/"; then
+            echo "ERROR: unrelocated net.dv8tion classes found"; exit 1
+          fi
+          VER=$(javap -verbose -cp target/FIREDISCORD.jar me.fire.firediscord.FIREDISCORD 2>/dev/null | grep -oE "major version: [0-9]+" | grep -oE "[0-9]+")
+          echo "main class bytecode version: $VER (61 = Java 17)"
+          test -n "$VER" && test "$VER" -le 61 || { echo "ERROR: bytecode too new ($VER) - needs Java 17+"; exit 1; }
+          echo "Jar sanity check passed."
+          ls -la target/FIREDISCORD.jar
+
+      - name: Upload jar artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FIREDISCORD
+          path: target/FIREDISCORD.jar
+
+      - name: Create GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" target/FIREDISCORD.jar \
+            --title "FIREDISCORD ${GITHUB_REF_NAME}" \
+            --notes "Download FIREDISCORD.jar, put it in your server's plugins folder and restart the server."
